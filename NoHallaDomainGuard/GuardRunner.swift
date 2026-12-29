@@ -59,7 +59,7 @@ final class GuardRunner {
         let state = readState()
         if state?.active == true {
             applyActive(domains: state?.domains ?? [])
-        } else if systemProxy != nil || proxy != nil || FileManager.default.fileExists(atPath: manifestURL.path) || !didInitialRelease {
+        } else if systemProxy != nil || proxy != nil || hasRestoreManifest || !didInitialRelease {
             release()
             didInitialRelease = true
         }
@@ -76,12 +76,7 @@ final class GuardRunner {
     }
 
     private func restoreOnlyLocked() -> Bool {
-        let manager = systemProxy ?? SystemProxyManager(
-            runner: ProcessRunner(),
-            serviceProvider: { SystemEnvironment.services() },
-            manifestURL: manifestURL,
-            dryRun: dryRun
-        )
+        let manager = systemProxyManager()
         let restored = manager.restore(cleanLoopback: true)
         if restored {
             systemProxy = nil
@@ -105,7 +100,7 @@ final class GuardRunner {
         let suffixes = DomainBlocklist.normalized(domains)
         guard !suffixes.isEmpty else {
             if !didInitialRelease || systemProxy != nil || proxy != nil ||
-                FileManager.default.fileExists(atPath: manifestURL.path) {
+                hasRestoreManifest {
                 release()
                 didInitialRelease = true
                 if proxyMode == .degraded { return }
@@ -121,19 +116,14 @@ final class GuardRunner {
 
         var justCreated = false
         if systemProxy == nil {
-            let manager = SystemProxyManager(
-                runner: ProcessRunner(),
-                serviceProvider: { SystemEnvironment.services() },
-                manifestURL: manifestURL,
-                dryRun: dryRun
-            )
+            let manager = systemProxyManager()
             guard manager.restore() else {
+                systemProxy = nil
                 proxyMode = .unavailable
                 proxySwitched = false
                 reason = "cannot restore the previous system proxy"
                 return
             }
-            systemProxy = manager
             justCreated = true
         }
 
@@ -167,13 +157,28 @@ final class GuardRunner {
         }
     }
 
-    private func release() {
-        let manager = systemProxy ?? SystemProxyManager(
+    /// One manager per guard process. Enumerating network services goes through
+    /// SCPreferencesCreate/SCNetworkServiceCopyAll, which allocates and never
+    /// returns everything: calling it from the 1 s poll loop leaked ~2 kB/s
+    /// (~6.6 GB after 22 days of uptime) while protection was released.
+    private func systemProxyManager() -> SystemProxyManager {
+        if let systemProxy { return systemProxy }
+        let manager = SystemProxyManager(
             runner: ProcessRunner(),
             serviceProvider: { SystemEnvironment.services() },
             manifestURL: manifestURL,
             dryRun: dryRun
         )
+        systemProxy = manager
+        return manager
+    }
+
+    private var hasRestoreManifest: Bool {
+        FileManager.default.fileExists(atPath: manifestURL.path)
+    }
+
+    private func release() {
+        let manager = systemProxyManager()
         let restored = manager.restore(cleanLoopback: true)
         if !restored {
             systemProxy = manager
