@@ -431,6 +431,18 @@
     "en": "Repository",
     "ru": "Репозиторий"
   },
+  "ui.browser-extensions-help": {
+    "en": "Browser extensions for Chrome and Firefox block listed domains when your public IP is not trusted. They work separately from the app.",
+    "ru": "Расширения для Chrome и Firefox блокируют домены из списка, когда публичный IP не входит в доверенный список. Они работают отдельно от приложения."
+  },
+  "ui.chrome-extension": {
+    "en": "Chrome extension",
+    "ru": "Расширение Chrome"
+  },
+  "ui.firefox-extension": {
+    "en": "Firefox extension",
+    "ru": "Расширение Firefox"
+  },
   "ui.copy-version-info": {
     "en": "Copy version info",
     "ru": "Копировать данные о версии"

@@ -1361,6 +1361,22 @@
         }
       }
     },
+    "ui.browser-extensions-help": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browser extensions for Chrome and Firefox block listed domains when your public IP is not trusted. They work separately from the app."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширения для Chrome и Firefox блокируют домены из списка, когда публичный IP не входит в доверенный список. Они работают отдельно от приложения."
+          }
+        }
+      }
+    },
     "ui.check-interval": {
       "localizations": {
         "en": {
@@ -1389,6 +1405,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверка возобновится в %@."
+          }
+        }
+      }
+    },
+    "ui.chrome-extension": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chrome extension"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширение Chrome"
           }
         }
       }
@@ -1725,6 +1757,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Готово"
+          }
+        }
+      }
+    },
+    "ui.firefox-extension": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Firefox extension"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширение Firefox"
           }
         }
       }

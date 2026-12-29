@@ -3,7 +3,8 @@
 //  NoHalla
 //
 //  About tab (design §7.4, FR-33, spec D21/D26): app icon, name, tagline,
-//  version, MIT line, repository link, Copy version info, gate ornament.
+//  version, MIT line, SIGSTOP note, browser extension links, repository link,
+//  Copy version info, gate ornament.
 //
 
 import AppKit
@@ -39,6 +40,24 @@ struct SettingsAboutView: View {
                 .font(.system(size: DesignTokens.typeSmall))
                 .foregroundStyle(DesignTokens.muted)
                 .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: DesignTokens.spacing2) {
+                Text(L10n.string("ui.browser-extensions-help"))
+                    .font(.system(size: DesignTokens.typeSmall))
+                    .foregroundStyle(DesignTokens.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: DesignTokens.spacing4) {
+                    extensionLink(
+                        key: "ui.chrome-extension",
+                        urlString: "https://chromewebstore.google.com/detail/fnphlcfgnfnfachhcofhggpnhjcibieh",
+                        host: "chromewebstore.google.com"
+                    )
+                    extensionLink(
+                        key: "ui.firefox-extension",
+                        urlString: "https://addons.mozilla.org/en-US/firefox/addon/no-halla-gate/",
+                        host: "addons.mozilla.org"
+                    )
+                }
+            }
             Link(destination: URL(string: "https://github.com/Salesao/No-halla")!) {
                 Text(L10n.string("ui.repository"))
                     .font(.system(size: DesignTokens.typeBody))
@@ -54,6 +73,18 @@ struct SettingsAboutView: View {
         .padding(.top, DesignTokens.spacing5)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
 
+    }
+
+    @ViewBuilder
+    private func extensionLink(key: String, urlString: String, host: String) -> some View {
+        if let url = URL(string: urlString) {
+            Link(destination: url) {
+                Text(L10n.string(key))
+                    .font(.system(size: DesignTokens.typeBody))
+            }
+            .buttonStyle(.link)
+            .accessibilityLabel("\(L10n.string(key)): \(host)")
+        }
     }
 
     private static var appVersion: String {
